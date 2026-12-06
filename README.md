@@ -36,6 +36,10 @@ For the full list of module options, see [the documentation](https://nixos-homel
   `exporter.budgets` set, account and category balances go to Alloy through
   [actual-budget-prometheus-exporter](https://github.com/sakowicz/actual-budget-prometheus-exporter).
 - **ghostfolio**: [Ghostfolio](https://ghostfol.io), portfolio and net
-  worth tracking.
+  worth tracking. `mcp.enable` turns on its
+  [MCP server](https://github.com/ghostfolio/ghostfolio#model-context-protocol-experimental)
+  at `https://ghostfolio.<domain>/mcp`; clients authenticate with the token
+  of an access of the type MCP from My Ghostfolio, Access. An access with
+  the View permission reads the portfolio and changes nothing.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
   on a schedule.

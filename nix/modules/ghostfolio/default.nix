@@ -22,6 +22,10 @@ in
 {
   options.homelab.ghostfolio = {
     enable = lib.mkEnableOption "Ghostfolio";
+    mcp.enable = lib.mkEnableOption ''
+      the server of the Model Context Protocol at `https://ghostfolio.<domain>/mcp` (experimental upstream). Clients
+      authenticate with the token of an access of the type MCP, granted under My Ghostfolio, Access
+    '';
   };
   imports = [
     inputs.setup-secrets.nixosModules.default
@@ -94,6 +98,9 @@ in
             env.REDIS_HOST.value = "redis.redis";
             env.REDIS_DB.value = config.homelab.redis.databases.ghostfolio;
             envFrom = [ { secretRef.name = "ghostfolio-secrets"; } ];
+            # The MCP endpoint accepts only requests to the host name of ROOT_URL
+            env.ENABLE_FEATURE_MCP.value = lib.mkIf cfg.mcp.enable "true";
+            env.ROOT_URL.value = lib.mkIf cfg.mcp.enable "https://ghostfolio.${config.homelab.workloads.domain}";
             # A first start migrates the database, which can outlast the liveness probe on a busy node
             startupProbe = {
               httpGet.port = "web";
