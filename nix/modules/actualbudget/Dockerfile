@@ -1,2 +1,2 @@
-FROM actualbudget/actual-server:26.11.0-alpine@sha256:01ac24a51c6f585aba287c1bf1e96fcda46ab16a05952817c637415213251aa3
-FROM sakowicz/actual-budget-prometheus-exporter:1.3.2@sha256:1879be5b485bd000a7700f26d99f842edb69b6318a7bdaed3d1db96a6651b1e8
+FROM actualbudget/actual-server:26.12.0-alpine@sha256:a846c0e2696fb80ef7778def4997bdc906a85356148d4a38f62293b16d01b8bd
+FROM sakowicz/actual-budget-prometheus-exporter:1.3.3@sha256:d20d234c73a1fadc786de8cbcae40c1adf989ddd0c1f6897452b88e0bbf4df14
