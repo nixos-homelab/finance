@@ -35,11 +35,18 @@ For the full list of module options, see [the documentation](https://nixos-homel
   budgeting. With `metrics.enable` (off by default, for privacy) and
   `exporter.budgets` set, account and category balances go to Alloy through
   [actual-budget-prometheus-exporter](https://github.com/sakowicz/actual-budget-prometheus-exporter).
+  The agents of the configuration get
+  [actual-mcp](https://github.com/s-stefanov/actual-mcp) as the MCP server
+  `actualbudget` (`homelab.mcp.servers` of `homelab-development`), with
+  its read tools only, on the budget `mcp.budgetSyncId`.
 - **ghostfolio**: [Ghostfolio](https://ghostfol.io), portfolio and net
   worth tracking. `mcp.enable` turns on its
   [MCP server](https://github.com/ghostfolio/ghostfolio#model-context-protocol-experimental)
   at `https://ghostfolio.<domain>/mcp`; clients authenticate with the token
   of an access of the type MCP from My Ghostfolio, Access. An access with
   the View permission reads the portfolio and changes nothing.
+  With it on, the agents of the configuration get that server as the MCP
+  server `ghostfolio` (`homelab.mcp.servers` of `homelab-development`),
+  each agent host with an access of its own.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
   on a schedule.

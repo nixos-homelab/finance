@@ -18,6 +18,7 @@ in
     ./grafana.nix
     ./homepage.nix
     ./logs.nix
+    ./mcp.nix
     ./metrics.nix
   ];
   config = lib.mkIf cfg.enable {

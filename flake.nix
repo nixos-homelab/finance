@@ -40,6 +40,20 @@
       inputs.kube-generators.follows = "kube-generators";
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-storage.follows = "homelab-storage";
+      inputs.homelab-development.follows = "homelab-development";
+      inputs.docs.follows = "docs";
+    };
+    # The option the MCP servers of Ghostfolio and Actual Budget go into
+    homelab-development = {
+      url = "github:nixos-homelab/development";
+      inputs.systems.follows = "systems";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.setup-secrets.follows = "setup-secrets";
+      inputs.kube-generators.follows = "kube-generators";
+      inputs.homelab-shared.follows = "homelab-shared";
+      inputs.homelab-storage.follows = "homelab-storage";
+      inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
     };
     docs = {
