@@ -36,7 +36,8 @@ For the full list of module options, see [the documentation](https://nixos-homel
   `exporter.budgets` set, account and category balances go to Alloy through
   [actual-budget-prometheus-exporter](https://github.com/sakowicz/actual-budget-prometheus-exporter).
   The agents of the configuration get
-  [actual-mcp](https://github.com/s-stefanov/actual-mcp) as the MCP server
+  [actual-mcp](https://github.com/s-stefanov/actual-mcp), from a fork
+  with fixes, as the MCP server
   `actualbudget` (`homelab.mcp.servers` of `homelab-development`), with
   its read tools only, on the budget `mcp.budgetSyncId`.
 - **ghostfolio**: [Ghostfolio](https://ghostfol.io), portfolio and net

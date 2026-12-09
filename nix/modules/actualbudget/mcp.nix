@@ -11,10 +11,7 @@ let
   actual-mcp = import ./actual-mcp.nix { inherit pkgs lib; };
   server = pkgs.writeShellApplication {
     name = "actualbudget-mcp";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.gnugrep
-    ];
+    runtimeInputs = [ pkgs.coreutils ];
     text = ''
       export ACTUAL_SERVER_URL=$HOMELAB_MCP_URL
       # The password the HTTPRoute of actualbudget logs in with, as the exporter does
@@ -25,8 +22,7 @@ let
       ACTUAL_DATA_DIR=$(mktemp -d)
       export ACTUAL_DATA_DIR
       trap 'rm -rf "$ACTUAL_DATA_DIR"' EXIT
-      # The API logs its progress to stdout, between the JSON-RPC messages
-      ${lib.getExe actual-mcp} | grep --line-buffered '^{'
+      ${lib.getExe actual-mcp}
     '';
   };
 in
