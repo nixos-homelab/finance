@@ -45,9 +45,9 @@ in
         data.GHOSTFOLIO_TOKEN = "GHOSTFOLIO_TOKEN";
       })
     ];
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "ghostfolio" ];
     homelab.homepage = {
       sections.Finance.enable = lib.mkDefault true;
-      allowEgress = [ "ghostfolio" ];
       services.Finance.Ghostfolio = {
         enable = lib.mkDefault true;
         icon = "ghostfolio.png";
