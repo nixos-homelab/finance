@@ -74,7 +74,7 @@ in
         })
       ];
     };
-    homelab.redis.databases.ghostfolio = lib.mkDefault "0";
+    homelab.redis.databases.ghostfolio.index = lib.mkDefault 0;
     homelab.kubernetes.submodules.instances.ghostfolio = {
       submodule = "manifest";
       config.submodules.instances.ghostfolio = {
@@ -93,7 +93,7 @@ in
             };
             env.DATABASE_URL.value = "postgresql://ghostfolio:$(DATABASE_PASSWORD)@postgresql.postgresql:5432/ghostfolio";
             env.REDIS_HOST.value = "redis.redis";
-            env.REDIS_DB.value = config.homelab.redis.databases.ghostfolio;
+            env.REDIS_DB.value = toString config.homelab.redis.databases.ghostfolio.index;
             envFrom = [ { secretRef.name = "ghostfolio-secrets"; } ];
             # The MCP endpoint accepts only requests to the host name of ROOT_URL
             env.ENABLE_FEATURE_MCP.value = lib.mkIf cfg.mcp.enable "true";
