@@ -102,16 +102,13 @@
               inputs.homelab-shared.nixosModules.cert-manager
               { homelab.cert-manager.enable = false; }
             ];
-            # Every module of this flake on, with the PostgreSQL and Redis that Ghostfolio asserts on
+            # Every module of this flake, with the PostgreSQL and Redis that Ghostfolio asserts on
             workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
               inputs.homelab-storage.nixosModules.redis
               {
                 homelab = {
-                  postgresql.enable = true;
-                  redis.enable = true;
                   actualbudget = {
-                    enable = true;
                     metrics.enable = true;
                     exporter.budgets.main = "00000000-0000-0000-0000-000000000000";
                     bankSync = {
@@ -120,7 +117,6 @@
                     };
                   };
                   ghostfolio = {
-                    enable = true;
                     importSchedule = "5 3 * * *";
                     actualBudgetSyncId = "00000000-0000-0000-0000-000000000000";
                     actualBudgetSyncMap.Checking = "Checking";

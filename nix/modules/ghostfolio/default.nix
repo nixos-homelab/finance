@@ -37,7 +37,9 @@ in
         inputs.homelab-development.nixosModules.mcp
       ];
       options.homelab.ghostfolio = {
-        enable = lib.mkEnableOption "Ghostfolio";
+        enable = lib.mkEnableOption "Ghostfolio" // {
+          default = true;
+        };
         mcp.enable = lib.mkEnableOption ''
           the server of the Model Context Protocol at `https://ghostfolio.<domain>/mcp` (experimental upstream). Clients
           authenticate with the token of an access of the type MCP, granted under My Ghostfolio, Access

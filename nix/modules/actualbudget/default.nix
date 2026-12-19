@@ -24,7 +24,9 @@ in
         inputs.homelab-development.nixosModules.mcp
       ];
       options.homelab.actualbudget = {
-        enable = lib.mkEnableOption "Actual Budget";
+        enable = lib.mkEnableOption "Actual Budget" // {
+          default = true;
+        };
       };
       config = lib.mkIf cfg.enable {
         homelab.cluster.images = [ images."actualbudget/actual-server" ];

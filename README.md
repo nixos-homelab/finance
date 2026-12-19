@@ -25,9 +25,10 @@ For the full list of module options, see [the documentation](https://nixos-homel
 { inputs, ... }:
 {
   imports = [ inputs.homelab-finance.nixosModules.actualbudget ];
-  config.homelab.actualbudget.enable = true;
 }
 ```
+
+Importing a module turns its workload on; `homelab.<name>.enable = false` turns it off.
 
 ## Modules
 
@@ -50,7 +51,7 @@ For the full list of module options, see [the documentation](https://nixos-homel
   server `ghostfolio` (`homelab.mcp.servers` of `homelab-development`),
   each agent host with an access of its own.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
-  on a schedule.
+  on a schedule. It imports ghostfolio and actualbudget.
 - **homepage**: the layout of the Finance section of homepage
   (`homelab.homepage.sections.Finance`), against the homepage contract of
   `homelab-shared`.
