@@ -28,9 +28,9 @@ in
     '';
   };
   imports = [
+    inputs.homelab-storage.nixosModules.postgresql-contract
+    inputs.homelab-storage.nixosModules.redis-contract
     inputs.setup-secrets.nixosModules.default
-    inputs.homelab-storage.nixosModules.postgresql
-    inputs.homelab-storage.nixosModules.redis
   ]
   ++ self.lib.importsApply [
     ./grafana.nix
@@ -43,12 +43,12 @@ in
     homelab.postgresql.databases.ghostfolio.backup.enable = lib.mkDefault true;
     assertions = [
       {
-        assertion = config.homelab.postgresql.enable;
-        message = "Ghostfolio depends on the PostgreSQL service. Enable with `homelab.postgresql.enable=true`";
+        assertion = config.homelab.postgresql.present;
+        message = "Ghostfolio depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
       }
       {
-        assertion = config.homelab.redis.enable;
-        message = "Ghostfolio depends on the Redis service. Enable with `homelab.redis.enable=true`";
+        assertion = config.homelab.redis.present;
+        message = "Ghostfolio depends on the Redis service. Import `homelab-storage.nixosModules.redis` and enable it with `homelab.redis.enable=true`";
       }
     ];
     setup-secrets = {
@@ -80,11 +80,7 @@ in
       config.submodules.instances.ghostfolio = {
         submodule = "workload";
         args = {
-          allowEgress = [
-            "internet"
-            "postgresql"
-            "redis"
-          ];
+          allowEgress = [ "internet" ];
           ingressPort = 3333;
           ports.web = 3333;
           container = {

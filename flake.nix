@@ -100,8 +100,12 @@
             # Every module of this flake on
             testModules = lib.attrValues self.nixosModules ++ [
               inputs.homelab-monitoring.nixosModules.alloy
+              inputs.homelab-storage.nixosModules.postgresql
+              inputs.homelab-storage.nixosModules.redis
               {
                 homelab = {
+                  postgresql.enable = true;
+                  redis.enable = true;
                   # Renders the monitors and the exporters they scrape
                   alloy.enable = true;
                   actualbudget = {
