@@ -95,13 +95,7 @@
         perSystem =
           { pkgs, lib, ... }:
           let
-            # k3s for the fixture, and cert-manager for the issuers it sets up, which no workload of this flake uses
-            # Dead once the fixture of shared no longer sets the issuers of cert-manager
-            shared = [
-              inputs.homelab-shared.nixosModules.k3s
-              inputs.homelab-shared.nixosModules.cert-manager
-              { homelab.cert-manager.enable = false; }
-            ];
+            shared = [ inputs.homelab-shared.nixosModules.k3s ];
             # Every module of this flake, with the PostgreSQL and Redis that Ghostfolio asserts on
             workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
@@ -132,7 +126,6 @@
                 homelab = {
                   # Renders the monitors and the exporters they scrape
                   alloy.enable = true;
-                  homepage.enable = true;
                 };
               }
             ];
@@ -195,31 +188,22 @@
                   };
                 }
                 ''
-                  # The cert-manager release serves its metrics whether or not anything scrapes them
                   scraped=$(yq e -N '(.items[]? // .)
                     | select(.kind == "ServiceMonitor" or .kind == "PodMonitor"
                       or (.kind == "Service" and ([.spec.ports[]? | select(.name // "" | test("metrics"))] | length > 0))
                       or ([.. | select(tag == "!!map") | select(has("image") and (.name | tag == "!!str"))
                         | select(.name | test("exporter"))] | length > 0))
-                    | (.metadata.namespace // "") + "/" + .kind + "/" + .metadata.name' ${config.homelab.cluster.payload}/*.yaml \
-                    | grep -v '^cert-manager/' || true)
+                    | (.metadata.namespace // "") + "/" + .kind + "/" + .metadata.name' ${config.homelab.cluster.payload}/*.yaml)
                   if [[ -n $scraped ]]; then
                     printf "Deployed for Alloy to scrape:\n%s\n" "$scraped" >&2
                     exit 1
                   fi
                   touch $out
                 '';
-            # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki. Its machine has
-            # every module of shared, whose workloads this flake's parsers have nothing to do with
-            # Dead once lib.logs.check of monitoring imports only the features of shared it needs: the two lines below
+            # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = testModules ++ [
-                {
-                  homelab.cert-manager.enable = false;
-                  homelab.k8sss.enable = false;
-                }
-              ];
+              modules = testModules;
             };
             packages = {
               options-docs = inputs.docs.lib.docs.options {
