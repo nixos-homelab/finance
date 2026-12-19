@@ -150,14 +150,8 @@
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/finance/blob/main";
                 prefixGroups = {
-                  actualbudget = [
-                    "homelab.actualbudget"
-                    "homelab.homepage.integrations.actualbudget"
-                  ];
-                  ghostfolio = [
-                    "homelab.ghostfolio"
-                    "homelab.homepage.integrations.ghostfolio"
-                  ];
+                  actualbudget = [ "homelab.actualbudget" ];
+                  ghostfolio = [ "homelab.ghostfolio" ];
                   homepage = [ "homelab.homepage.sections" ];
                 };
               };

@@ -15,5 +15,5 @@ in
     description = "Layout of the Finance section";
     type = hllib.homepage.sectionOption;
   };
-  imports = [ inputs.homelab-shared.nixosModules.homepage ];
+  imports = [ inputs.homelab-shared.nixosModules.homepage-contract ];
 }
