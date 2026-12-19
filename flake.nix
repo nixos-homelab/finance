@@ -4,6 +4,7 @@
     systems.url = "github:nix-systems/default-linux";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:denful/import-tree";
     kube-generators.url = "github:farcaller/nix-kube-generators";
     setup-secrets = {
       url = "github:andsens/nixos-setup-secrets";
@@ -19,6 +20,7 @@
       inputs.setup-secrets.follows = "setup-secrets";
       inputs.kube-generators.follows = "kube-generators";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-storage = {
       url = "github:nixos-homelab/storage";
@@ -30,6 +32,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-monitoring = {
       url = "github:nixos-homelab/monitoring";
@@ -42,6 +45,7 @@
       inputs.homelab-storage.follows = "homelab-storage";
       inputs.homelab-development.follows = "homelab-development";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     # The option the MCP servers of Ghostfolio and Actual Budget go into
     homelab-development = {
@@ -55,6 +59,7 @@
       inputs.homelab-storage.follows = "homelab-storage";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     docs = {
       url = "github:andsens/nix-docs";
@@ -72,33 +77,33 @@
     }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } (
       {
-        flake-parts-lib,
+        config,
         self,
         inputs,
         lib,
         ...
       }:
       let
-        inherit (flake-parts-lib) importApply;
+        features = lib.attrValues config.homelab.features;
       in
       {
+        imports = [
+          ./nix/features.nix
+          (inputs.import-tree ./nix/modules)
+        ];
         systems = import systems;
-        flake = {
-          lib = {
-            importsApply = map (path: importApply path { inherit self inputs; });
-          };
-          nixosModules = {
-            actualbudget = importApply ./nix/modules/actualbudget { inherit self inputs; };
-            ghostbudget = importApply ./nix/modules/ghostbudget { inherit self inputs; };
-            ghostfolio = importApply ./nix/modules/ghostfolio { inherit self inputs; };
-            homepage = importApply ./nix/modules/homepage { inherit self inputs; };
-          };
-        };
         perSystem =
           { pkgs, lib, ... }:
           let
+            # k3s for the fixture, and cert-manager for the issuers it sets up, which no workload of this flake uses
+            # Dead once the fixture of shared no longer sets the issuers of cert-manager
+            shared = [
+              inputs.homelab-shared.nixosModules.k3s
+              inputs.homelab-shared.nixosModules.cert-manager
+              { homelab.cert-manager.enable = false; }
+            ];
             # Every module of this flake on, with the PostgreSQL and Redis that Ghostfolio asserts on
-            workloads = lib.attrValues self.nixosModules ++ [
+            workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
               inputs.homelab-storage.nixosModules.redis
               {
@@ -125,6 +130,7 @@
             ];
             # The same with Alloy and homepage on
             testModules = workloads ++ [
+              inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
               {
                 homelab = {
@@ -165,7 +171,7 @@
                 inherit
                   (inputs.nixpkgs.lib.nixosSystem {
                     modules =
-                      lib.attrValues (lib.removeAttrs inputs.homelab-shared.nixosModules [ "homepage" ])
+                      shared
                       ++ workloads
                       ++ map (p: inputs.homelab-monitoring.nixosModules."${p}-contract") [
                         "alloy"
@@ -207,15 +213,22 @@
                   fi
                   touch $out
                 '';
-            # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
+            # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki. Its machine has
+            # every module of shared, whose workloads this flake's parsers have nothing to do with
+            # Dead once lib.logs.check of monitoring imports only the features of shared it needs: the two lines below
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = testModules;
+              modules = testModules ++ [
+                {
+                  homelab.cert-manager.enable = false;
+                  homelab.k8sss.enable = false;
+                }
+              ];
             };
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
-                modules = lib.attrValues self.nixosModules;
+                modules = features;
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/finance/blob/main";
                 prefixGroups = {
