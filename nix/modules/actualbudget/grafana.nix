@@ -11,18 +11,6 @@
       j = ''namespace="actualbudget"'';
     in
     {
-      options.homelab.actualbudget.grafana.enable = lib.mkOption {
-        description = "Whether the Workload dashboard has Actual Budget's rows.";
-        type = lib.types.bool;
-        default =
-          config.homelab.actualbudget.enable
-          && config.homelab.actualbudget.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.actualbudget.enable && config.homelab.actualbudget.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
-        '';
-      };
       config = lib.mkMerge [
         {
           homelab.grafana.home.areas.finance = {
@@ -30,7 +18,7 @@
             namespaces = lib.mkIf config.homelab.actualbudget.enable [ "actualbudget" ];
           };
         }
-        (lib.mkIf cfg.grafana.enable {
+        (lib.mkIf (cfg.enable && cfg.metrics.enable) {
           homelab.grafana.drilldown.rows.actualbudget = {
             workload = "actualbudget";
             row = g.row { title = "Actual Budget"; } (
