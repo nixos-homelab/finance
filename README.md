@@ -51,3 +51,6 @@ For the full list of module options, see [the documentation](https://nixos-homel
   each agent host with an access of its own.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
   on a schedule.
+- **homepage**: the layout of the Finance section of homepage
+  (`homelab.homepage.sections.Finance`), against the homepage contract of
+  `homelab-shared`.
