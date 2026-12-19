@@ -99,6 +99,7 @@
           let
             # Every module of this flake on
             testModules = lib.attrValues self.nixosModules ++ [
+              inputs.homelab-monitoring.nixosModules.alloy
               {
                 homelab = {
                   # Renders the monitors and the exporters they scrape

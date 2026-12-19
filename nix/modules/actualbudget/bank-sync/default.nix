@@ -1,6 +1,6 @@
 # The bank sync of Actual Budget on a schedule: Actual runs it only from its UI, or while a client with automatic sync
 # is open. A CronJob runs bank-sync.js, which has the server sync every linked account and uploads the result
-{ ... }:
+{ inputs, ... }:
 {
   lib,
   pkgs,
@@ -58,6 +58,7 @@ let
   };
 in
 {
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.actualbudget.bankSync = {
     schedule = lib.mkOption {
       description = ''

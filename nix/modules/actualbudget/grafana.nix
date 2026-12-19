@@ -9,15 +9,20 @@ let
   j = ''namespace="actualbudget"'';
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.actualbudget.grafana.enable = lib.mkOption {
     description = "Whether the Workload dashboard has Actual Budget's rows.";
     type = lib.types.bool;
     default =
-      cfg.enable && cfg.metrics.enable && config.homelab.alloy.enable && config.homelab.grafana.enable;
+      config.homelab.actualbudget.enable
+      && config.homelab.actualbudget.metrics.enable
+      && config.homelab.alloy.present
+      && config.homelab.grafana.present;
     defaultText = lib.literalExpression ''
-      config.homelab.actualbudget.enable && config.homelab.actualbudget.metrics.enable && config.homelab.alloy.enable
-      && config.homelab.grafana.enable
+      config.homelab.actualbudget.enable && config.homelab.actualbudget.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
     '';
   };
   config = lib.mkMerge [

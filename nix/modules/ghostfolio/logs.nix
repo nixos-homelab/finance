@@ -1,6 +1,6 @@
 # How Ghostfolio's and its account sync's logs are parsed: NestJS in Ghostfolio, the Actual client's console in the sync
 # job (ghostbudget)
-{ self, ... }:
+{ inputs, self, ... }:
 {
   lib,
   config,
@@ -10,7 +10,10 @@ let
   esc = builtins.fromJSON ''"\u001b"'';
 in
 {
-  imports = self.lib.importsApply [ ../node-logs.nix ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+  ]
+  ++ self.lib.importsApply [ ../node-logs.nix ];
   config = lib.mkIf config.homelab.ghostfolio.enable {
     homelab.alloy.logs.pods = {
       ghostfolio = {

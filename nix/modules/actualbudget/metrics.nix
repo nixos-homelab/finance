@@ -15,7 +15,7 @@ let
     ."sakowicz/actual-budget-prometheus-exporter";
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.actualbudget.metrics.enable = lib.mkOption {
     description = ''
       Whether Alloy scrapes Actual Budget's metrics, and runs its exporter sidecar for the budgets in
@@ -45,11 +45,11 @@ in
         scrapeTimeout = "1m";
       };
     };
-    homelab.cluster.images = lib.mkIf config.homelab.alloy.enable [ image ];
+    homelab.cluster.images = lib.mkIf config.homelab.alloy.present [ image ];
     # A sidecar of Actual: it reads the budgets over localhost and lives and dies with Actual. Turning Alloy on or off,
     # or changing the budgets, restarts Actual
     homelab.kubernetes.submodules.instances.actualbudget.config.kubernetes.resources =
-      lib.mkIf config.homelab.alloy.enable
+      lib.mkIf config.homelab.alloy.present
         {
           deployments.actualbudget.spec.template = {
             # The sidecar sorts first, where kubectl logs and exec would go without -c

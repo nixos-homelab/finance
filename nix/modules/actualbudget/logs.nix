@@ -1,5 +1,5 @@
 # How Actual Budget's logs are parsed: the server's `timestamp level: message` and bare lines, and the exporter's console
-{ self, ... }:
+{ inputs, self, ... }:
 {
   lib,
   config,
@@ -9,7 +9,10 @@ let
   esc = builtins.fromJSON ''"\u001b"'';
 in
 {
-  imports = self.lib.importsApply [ ../node-logs.nix ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+  ]
+  ++ self.lib.importsApply [ ../node-logs.nix ];
   config = lib.mkIf config.homelab.actualbudget.enable {
     homelab.alloy.logs = {
       formats.actualbudget = {

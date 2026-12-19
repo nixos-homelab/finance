@@ -3,7 +3,7 @@
 { inputs, ... }:
 { config, lib, ... }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [ inputs.homelab-monitoring.nixosModules.grafana-contract ];
   config.homelab.grafana.home.areas.finance = {
     color = "#fade2a";
     namespaces = lib.mkIf config.homelab.ghostfolio.enable [ "ghostfolio" ];

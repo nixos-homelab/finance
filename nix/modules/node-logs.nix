@@ -5,7 +5,7 @@
 { ... }:
 {
   key = "${toString __curPos.file}#modules.nixos.node-logs";
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config.homelab.alloy.logs.formats.actual-client = {
     # An object's indented lines and its closing brace belong to the line that opened it
     firstline = "^(?:\\x1b\\[[0-9;]*m)*[^\\s}]";
