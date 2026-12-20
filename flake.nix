@@ -194,6 +194,12 @@
               inputs = inputsOfCheck;
               modules = hosted ++ extras;
             };
+            # The dashboards of this flake's workloads against the JSON schemas of the Grafana Foundation SDK
+            checks.dashboards = inputs.homelab-monitoring.lib.grafana.check {
+              inherit pkgs;
+              inputs = inputsOfCheck;
+              modules = hosted ++ extras;
+            };
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
