@@ -65,9 +65,8 @@
               homelab.homepage.envFrom = [ { secretRef.name = "ghostfolio-api-token"; } ];
               # In the manifest of homepage, with the namespace: k3s applies manifests in the order of their names, and a
               # `homepage-refresh-ghostfolio-api-token-static` came before it
-              homelab.kubernetes.submodules.instances.homepage.config.kubernetes.objects = kubelib.fromYAML (
-                builtins.readFile ./homepage.yaml
-              );
+              homelab.kubernetes.submodules.instances.homepage.config.kubernetes.api.resources =
+                hllib.k8s.toResources (kubelib.fromYAML (builtins.readFile ./homepage.yaml));
               # In the manifest of ghostfolio, as before
               homelab.kubernetes.submodules.instances.ghostfolio.config.submodules.instances = {
                 create-ghostfolio-api-token = {
