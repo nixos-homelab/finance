@@ -95,30 +95,37 @@
         perSystem =
           { pkgs, lib, ... }:
           let
+            values = {
+              homelab = {
+                actualbudget = {
+                  metrics.enable = true;
+                  exporter.budgets.main = "00000000-0000-0000-0000-000000000000";
+                  bankSync = {
+                    schedule = "15 6,12,18 * * *";
+                    budgetSyncId = "00000000-0000-0000-0000-000000000000";
+                  };
+                };
+                ghostfolio = {
+                  importSchedule = "5 3 * * *";
+                  actualBudgetSyncId = "00000000-0000-0000-0000-000000000000";
+                  actualBudgetSyncMap.Checking = "Checking";
+                };
+              };
+            };
             # Every module of this flake, with the PostgreSQL and Redis that Ghostfolio asserts on
             workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
               inputs.homelab-storage.nixosModules.redis
-              {
-                homelab = {
-                  actualbudget = {
-                    metrics.enable = true;
-                    exporter.budgets.main = "00000000-0000-0000-0000-000000000000";
-                    bankSync = {
-                      schedule = "15 6,12,18 * * *";
-                      budgetSyncId = "00000000-0000-0000-0000-000000000000";
-                    };
-                  };
-                  ghostfolio = {
-                    importSchedule = "5 3 * * *";
-                    actualBudgetSyncId = "00000000-0000-0000-0000-000000000000";
-                    actualBudgetSyncMap.Checking = "Checking";
-                  };
-                };
-              }
+              values
+            ];
+            # The same from the host files, which bring the PostgreSQL and Redis
+            hosted = features ++ [
+              ./nix/hosts/ghostbudget.nix
+              ./nix/hosts/ghostfolio.nix
+              values
             ];
             # The same with Alloy and homepage on
-            testModules = workloads ++ [
+            extras = [
               inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
               {
@@ -128,6 +135,10 @@
                 };
               }
             ];
+            testModules = workloads ++ extras;
+            inputsOfCheck = inputs // {
+              homelab-finance = self;
+            };
           in
           {
             # One lock node per homelab repo
@@ -165,12 +176,14 @@
             # implementations; the PostgreSQL and Redis implementations only where a workload asserts on their presence.
             checks.without-providers = inputs.homelab-monitoring.lib.providers.check {
               inherit pkgs;
-              modules = workloads;
+              inputs = inputsOfCheck;
+              modules = hosted;
             };
             # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = testModules;
+              inputs = inputsOfCheck;
+              modules = hosted ++ extras;
             };
             packages = {
               options-docs = inputs.docs.lib.docs.options {
