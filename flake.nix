@@ -112,13 +112,7 @@
                 };
               };
             };
-            # Every module of this flake, with the PostgreSQL and Redis that Ghostfolio asserts on
-            workloads = features ++ [
-              inputs.homelab-storage.nixosModules.postgresql
-              inputs.homelab-storage.nixosModules.redis
-              values
-            ];
-            # The same from the host files, which bring the PostgreSQL and Redis
+            # The host files, which bring the PostgreSQL and Redis that Ghostfolio asserts on
             hosted = features ++ [
               ./nix/hosts/ghostbudget.nix
               ./nix/hosts/ghostfolio.nix
@@ -135,7 +129,6 @@
                 };
               }
             ];
-            testModules = workloads ++ extras;
             inputsOfCheck = inputs // {
               homelab-finance = self;
             };
@@ -174,7 +167,8 @@
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
-              modules = testModules;
+              inputs = inputsOfCheck;
+              modules = hosted ++ extras;
             };
             # The workloads of this flake with the contracts of homepage, Alloy, Grafana, Loki and Mimir and none of their
             # implementations; the PostgreSQL and Redis implementations only where a workload asserts on their presence.
