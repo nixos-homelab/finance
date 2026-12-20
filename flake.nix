@@ -143,13 +143,19 @@
             '';
             # Each workload feature evaluates with k3s and the host modules of shared and of the README, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
-              inherit pkgs inputs;
+              inherit pkgs;
+              inputs = inputs // {
+                homelab-finance = self;
+              };
               features = lib.getAttrs [
                 "actualbudget"
                 "ghostfolio"
                 "ghostbudget"
               ] self.nixosModules;
-              host = ./nix/host.nix;
+              hosts = {
+                ghostfolio = ./nix/hosts/ghostfolio.nix;
+                ghostbudget = ./nix/hosts/ghostbudget.nix;
+              };
               readme = ./README.md;
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
