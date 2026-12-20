@@ -11,12 +11,14 @@
       # The endpoint accepts only requests to the host name of ROOT_URL
       server = pkgs.writeShellApplication {
         name = "ghostfolio-mcp";
-        runtimeInputs = [ pkgs.mcp-proxy ];
-        text = ''
-          exec mcp-proxy --transport streamablehttp \
-            -H Host ${lib.escapeShellArg "ghostfolio.${config.homelab.workloads.domain}"} \
-            -H Authorization "Bearer $GHOSTFOLIO_MCP_TOKEN" \
-            "$HOMELAB_MCP_URL/mcp"
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.curl
+          pkgs.jq
+          pkgs.mcp-proxy
+        ];
+        text = builtins.readFile ./mcp.sh + ''
+          ghostfolio_mcp ${lib.escapeShellArg "ghostfolio.${config.homelab.workloads.domain}"}
         '';
       };
     in
@@ -25,7 +27,7 @@
         running = cfg.enable;
         package = server;
         service.port = 3333;
-        secrets.GHOSTFOLIO_MCP_TOKEN.description = "Token of a Ghostfolio access of the type MCP with the View permission (My Ghostfolio, Access)";
+        secrets.GHOSTFOLIO_MCP_TOKEN.description = "Security token of the Ghostfolio user, which the server trades for an access of the type MCP with the read scopes";
       };
     };
 }

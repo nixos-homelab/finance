@@ -77,12 +77,15 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
 - **ghostfolio**: [Ghostfolio](https://ghostfol.io), portfolio and net
   worth tracking. `mcp.enable` turns on its
   [MCP server](https://github.com/ghostfolio/ghostfolio#model-context-protocol-experimental)
-  at `https://ghostfolio.<domain>/mcp`; clients authenticate with the token
-  of an access of the type MCP from My Ghostfolio, Access. An access with
-  the View permission reads the portfolio and changes nothing.
+  at `https://ghostfolio.<domain>/mcp`; clients authenticate with the ID
+  of an access of the type MCP from My Ghostfolio, Access.
   With it on, the agents of the configuration get that server as the MCP
-  server `ghostfolio` (`homelab.mcp.servers` of `homelab-development`),
-  each agent host with an access of its own.
+  server `ghostfolio` (`homelab.mcp.servers` of `homelab-development`).
+  Each agent host holds the security token of the Ghostfolio user as
+  `GHOSTFOLIO_MCP_TOKEN`; at the start of a session the server signs in
+  with it and makes or renews the access `mcp-<user>` of that host (the
+  user of the agents, `HOMELAB_MCP_USER`), with the read scopes and an
+  expiry a year ahead.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
   on a schedule. It imports ghostfolio and actualbudget.
 - **homepage**: the layout of the Finance section of homepage

@@ -43,7 +43,7 @@ in
         };
         mcp.enable = lib.mkEnableOption ''
           the server of the Model Context Protocol at `https://ghostfolio.<domain>/mcp` (experimental upstream). Clients
-          authenticate with the token of an access of the type MCP, granted under My Ghostfolio, Access
+          authenticate with the ID of an access of the type MCP (My Ghostfolio, Access)
         '';
       };
       config = lib.mkIf cfg.enable {
