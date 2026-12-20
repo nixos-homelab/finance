@@ -21,6 +21,25 @@ For the full list of module options, see [the documentation](https://nixos-homel
 }
 ```
 
+A host sets what the [setup of shared](https://github.com/nixos-homelab/shared#setup)
+names, and imports the PostgreSQL and Redis that Ghostfolio asserts on:
+
+```nix
+{ inputs, ... }:
+{
+  imports = [
+    inputs.homelab-storage.nixosModules.postgresql
+    inputs.homelab-storage.nixosModules.redis
+  ];
+}
+```
+
+- `imports`: `postgresql` and `redis` of
+  [nixos-homelab-storage](https://github.com/nixos-homelab/storage), for
+  `ghostfolio` and `ghostbudget`.
+
+The modules of this repo go into the imports of the same host:
+
 ```nix
 { inputs, ... }:
 {

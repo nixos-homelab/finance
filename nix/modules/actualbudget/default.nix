@@ -16,6 +16,7 @@ in
     in
     {
       imports = [
+        inputs.homelab-shared.nixosModules.cluster
         homepage
         node-logs
         inputs.homelab-monitoring.nixosModules.alloy-contract

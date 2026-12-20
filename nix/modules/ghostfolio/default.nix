@@ -26,6 +26,7 @@ in
     in
     {
       imports = [
+        inputs.homelab-shared.nixosModules.cluster
         homepage
         node-logs
         inputs.homelab-storage.nixosModules.postgresql-contract
