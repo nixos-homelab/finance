@@ -82,7 +82,8 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
   With it on, the agents of the configuration get that server as the MCP
   server `ghostfolio` (`homelab.mcp.servers` of `homelab-development`).
   Each agent host holds the security token of the Ghostfolio user as
-  `GHOSTFOLIO_MCP_TOKEN`; at the start of a session the server signs in
+  `GHOSTFOLIO_TOKEN` (the setup-secrets source of Ghostfolio where it runs,
+  a prompt of setup-secrets elsewhere); at the start of a session the server signs in
   with it and makes or renews the access `mcp-<user>` of that host (the
   user of the agents, `HOMELAB_MCP_USER`), with the read scopes and an
   expiry a year ahead.

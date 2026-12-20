@@ -27,7 +27,10 @@
         running = cfg.enable;
         package = server;
         service.port = 3333;
-        secrets.GHOSTFOLIO_MCP_TOKEN.description = "Security token of the Ghostfolio user, which the server trades for an access of the type MCP with the read scopes";
+        secrets.GHOSTFOLIO_TOKEN = {
+          description = "Security token of the Ghostfolio user (Settings, Security Token in Ghostfolio), which the server trades for an access of the type MCP with the read scopes";
+          source = "GHOSTFOLIO_TOKEN";
+        };
       };
     };
 }

@@ -5,11 +5,11 @@
 
 ghostfolio_mcp() {
   local host=$1 jwt='' alias="mcp-$HOMELAB_MCP_USER" expires accesses id
-  if [[ -z ${GHOSTFOLIO_MCP_TOKEN:-} ]]; then
-    echo "Ghostfolio MCP: no GHOSTFOLIO_MCP_TOKEN: set it to the security token of the Ghostfolio user with sudo setup-secrets on the host" >&2
+  if [[ -z ${GHOSTFOLIO_TOKEN:-} ]]; then
+    echo "Ghostfolio MCP: no GHOSTFOLIO_TOKEN: it is the security token of the Ghostfolio user, set it with sudo setup-secrets on a host that has no setup-secrets source of that name, or fix that source" >&2
     exit 1
   fi
-  jwt=$(jq -n '{accessToken: env.GHOSTFOLIO_MCP_TOKEN}' |
+  jwt=$(jq -n '{accessToken: env.GHOSTFOLIO_TOKEN}' |
     ghostfolio_api 'Signing in with the security token' POST /api/v1/auth/anonymous | jq -r '.authToken // empty')
   ghostfolio_require "$jwt" 'Signing in with the security token'
 
