@@ -1,6 +1,11 @@
 { config, inputs, ... }:
 let
-  inherit (config.homelab.features) actualbudget-contract homepage node-logs;
+  inherit (config.homelab.features)
+    actualbudget-contract
+    actualbudget-mcp
+    homepage
+    node-logs
+    ;
 in
 {
   homelab.features.actualbudget =
@@ -18,12 +23,12 @@ in
       imports = [
         inputs.homelab-shared.nixosModules.cluster
         actualbudget-contract
+        actualbudget-mcp
         homepage
         node-logs
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
         inputs.homelab-shared.nixosModules.homepage-contract
-        inputs.homelab-development.nixosModules.mcp
       ];
       options.homelab.actualbudget = {
         enable = lib.mkEnableOption "Actual Budget" // {

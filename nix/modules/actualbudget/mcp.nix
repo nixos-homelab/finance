@@ -1,6 +1,10 @@
 # Without --enable-write, so the read tools only. The server keeps a copy of the budget in its data directory
+{ config, inputs, ... }:
+let
+  inherit (config.homelab.features) actualbudget-contract;
+in
 {
-  homelab.features.actualbudget =
+  homelab.features.actualbudget-mcp =
     {
       lib,
       pkgs,
@@ -28,6 +32,10 @@
       };
     in
     {
+      imports = [
+        actualbudget-contract
+        inputs.homelab-development.nixosModules.mcp
+      ];
       options.homelab.actualbudget.mcp.budgetSyncId = lib.mkOption {
         description = ''
           Sync ID of the budget the MCP server reads (Settings, Advanced, Sync ID). Null leaves it to actual-mcp, which
@@ -37,7 +45,7 @@
         default = null;
       };
       config.homelab.mcp.servers.actualbudget = {
-        running = cfg.enable;
+        running = cfg.present;
         package = server;
         service.port = 5006;
       };

@@ -69,15 +69,16 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
   budgeting. With `metrics.enable` (off by default, for privacy) and
   `exporter.budgets` set, account and category balances go to Alloy through
   [actual-budget-prometheus-exporter](https://github.com/sakowicz/actual-budget-prometheus-exporter).
-  The agents of the configuration get
-  [actual-mcp](https://github.com/s-stefanov/actual-mcp), from a fork
-  with fixes, as the MCP server
-  `actualbudget` (`homelab.mcp.servers` of `homelab-development`), with
-  its read tools only, on the budget `mcp.budgetSyncId`.
+  It imports actualbudget-mcp.
+- **actualbudget-mcp**: [actual-mcp](https://github.com/s-stefanov/actual-mcp), from a fork with fixes, as the MCP
+  server `actualbudget` of the agents of the configuration (`homelab.mcp.servers` of `homelab-development`), with its
+  read tools only, on the budget `mcp.budgetSyncId`. It imports actualbudget-contract, so a configuration whose agents
+  reach an Actual Budget that runs elsewhere imports it without actualbudget.
 - **ghostfolio**: [Ghostfolio](https://ghostfol.io), portfolio and net
-  worth tracking. `mcp.enable` turns on its
+  worth tracking. It imports ghostfolio-mcp.
+- **ghostfolio-mcp**: `homelab.ghostfolio.mcp.enable` turns on the
   [MCP server](https://github.com/ghostfolio/ghostfolio#model-context-protocol-experimental)
-  at `https://ghostfolio.<domain>/mcp`; clients authenticate with the ID
+  of Ghostfolio at `https://ghostfolio.<domain>/mcp`; clients authenticate with the ID
   of an access of the type MCP from My Ghostfolio, Access.
   With it on, the agents of the configuration get that server as the MCP
   server `ghostfolio` (`homelab.mcp.servers` of `homelab-development`).
@@ -87,6 +88,8 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
   with it and makes or renews the access `mcp-<user>` of that host (the
   user of the agents, `HOMELAB_MCP_USER`), with the scopes of
   `mcp.scopes` (the read scopes unless set) and an expiry a year ahead.
+  It imports ghostfolio-contract, so a configuration whose agents reach a Ghostfolio that runs elsewhere imports it
+  without ghostfolio.
 - **actualbudget-contract**, **ghostfolio-contract**: what other modules read of Actual Budget and Ghostfolio, without
   the modules that run them: `homelab.<name>.present`, read-only, true where that module is on.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio

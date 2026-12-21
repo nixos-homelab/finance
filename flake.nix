@@ -167,7 +167,9 @@
               };
               features = lib.getAttrs [
                 "actualbudget"
+                "actualbudget-mcp"
                 "ghostfolio"
+                "ghostfolio-mcp"
                 "ghostbudget"
               ] self.nixosModules;
               hosts = {
