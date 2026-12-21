@@ -87,6 +87,8 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
   with it and makes or renews the access `mcp-<user>` of that host (the
   user of the agents, `HOMELAB_MCP_USER`), with the scopes of
   `mcp.scopes` (the read scopes unless set) and an expiry a year ahead.
+- **actualbudget-contract**, **ghostfolio-contract**: what other modules read of Actual Budget and Ghostfolio, without
+  the modules that run them: `homelab.<name>.present`, read-only, true where that module is on.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
   on a schedule. It imports ghostfolio and actualbudget.
 - **homepage**: the layout of the Finance section of homepage

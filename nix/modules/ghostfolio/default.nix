@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 let
-  inherit (config.homelab.features) homepage node-logs;
+  inherit (config.homelab.features) ghostfolio-contract homepage node-logs;
 in
 {
   homelab.features.ghostfolio =
@@ -27,6 +27,7 @@ in
     {
       imports = [
         inputs.homelab-shared.nixosModules.cluster
+        ghostfolio-contract
         homepage
         node-logs
         inputs.homelab-storage.nixosModules.postgresql-contract
@@ -72,6 +73,7 @@ in
         };
       };
       config = lib.mkIf cfg.enable {
+        homelab.ghostfolio.providedBy = [ "ghostfolio" ];
         homelab.cluster.images = builtins.attrValues images;
         homelab.postgresql.databases.ghostfolio.backup.enable = lib.mkDefault true;
         assertions = [

@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 let
-  inherit (config.homelab.features) homepage node-logs;
+  inherit (config.homelab.features) actualbudget-contract homepage node-logs;
 in
 {
   homelab.features.actualbudget =
@@ -17,6 +17,7 @@ in
     {
       imports = [
         inputs.homelab-shared.nixosModules.cluster
+        actualbudget-contract
         homepage
         node-logs
         inputs.homelab-monitoring.nixosModules.alloy-contract
@@ -30,6 +31,7 @@ in
         };
       };
       config = lib.mkIf cfg.enable {
+        homelab.actualbudget.providedBy = [ "actualbudget" ];
         homelab.cluster.images = [ images."actualbudget/actual-server" ];
         homelab.cluster.backup.volumes.actualbudget.actualbudget = [ "/" ];
         homelab.kubernetes.submodules.instances.actualbudget = {
