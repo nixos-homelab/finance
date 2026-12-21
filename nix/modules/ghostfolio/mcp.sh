@@ -1,10 +1,11 @@
 # shellcheck shell=bash
-# Usage: ghostfolio_mcp HOST
+# Usage: ghostfolio_mcp HOST SCOPES
 # Signs in with the security token of the Ghostfolio user, makes or renews the access of the type MCP of this agent
-# host, and serves /mcp with the ID of that access as the bearer. The secrets go to curl on stdin and file descriptors.
+# host with SCOPES (a JSON array), and serves /mcp with the ID of that access as the bearer. The secrets go to curl on
+# stdin and file descriptors.
 
 ghostfolio_mcp() {
-  local host=$1 jwt='' alias="mcp-$HOMELAB_MCP_USER" expires accesses id
+  local host=$1 scopes=$2 jwt='' alias="mcp-$HOMELAB_MCP_USER" expires accesses id
   if [[ -z ${GHOSTFOLIO_TOKEN:-} ]]; then
     echo "Ghostfolio MCP: no GHOSTFOLIO_TOKEN: it is the security token of the Ghostfolio user, set it with sudo setup-secrets on a host that has no setup-secrets source of that name, or fix that source" >&2
     exit 1
@@ -18,13 +19,12 @@ ghostfolio_mcp() {
   id=$(jq -r --arg alias "$alias" \
     'first(.accesses[] | select(.type == "MCP" and .alias == $alias) | .id) // empty' <<<"$accesses")
   if [[ -z $id ]]; then
-    id=$(jq -n --arg alias "$alias" --arg expiresAt "$expires" '{
-      $alias, $expiresAt, type: "MCP",
-      scopes: ["account:read", "activity:read", "portfolio:read", "portfolio:read:values", "watchlist:read"]
-    }' | ghostfolio_api "Creating the access $alias" POST /api/v1/accesses | jq -r '.id // empty')
+    id=$(jq -n --arg alias "$alias" --arg expiresAt "$expires" --argjson scopes "$scopes" \
+      '{$alias, $expiresAt, $scopes, type: "MCP"}' | ghostfolio_api "Creating the access $alias" POST /api/v1/accesses | jq -r '.id // empty')
     ghostfolio_require "$id" "Creating the access $alias"
   else
-    jq -n --arg id "$id" --arg alias "$alias" --arg expiresAt "$expires" '{$id, $alias, $expiresAt}' |
+    jq -n --arg id "$id" --arg alias "$alias" --arg expiresAt "$expires" --argjson scopes "$scopes" \
+      '{$id, $alias, $expiresAt, $scopes}' |
       ghostfolio_api "Renewing the access $alias" PUT "/api/v1/accesses/$id" >/dev/null
   fi
 

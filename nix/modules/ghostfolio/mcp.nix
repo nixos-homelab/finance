@@ -18,7 +18,12 @@
           pkgs.mcp-proxy
         ];
         text = builtins.readFile ./mcp.sh + ''
-          ghostfolio_mcp ${lib.escapeShellArg "ghostfolio.${config.homelab.workloads.domain}"}
+          ghostfolio_mcp ${
+            lib.escapeShellArgs [
+              "ghostfolio.${config.homelab.workloads.domain}"
+              (builtins.toJSON cfg.mcp.scopes)
+            ]
+          }
         '';
       };
     in
@@ -28,7 +33,7 @@
         package = server;
         service.port = 3333;
         secrets.GHOSTFOLIO_TOKEN = {
-          description = "Security token of the Ghostfolio user (Settings, Security Token in Ghostfolio), which the server trades for an access of the type MCP with the read scopes";
+          description = "Security token of the Ghostfolio user (Settings, Security Token in Ghostfolio), which the server trades for an access of the type MCP with the scopes of `homelab.ghostfolio.mcp.scopes`";
           source = "GHOSTFOLIO_TOKEN";
         };
       };

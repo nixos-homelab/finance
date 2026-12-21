@@ -85,8 +85,8 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
   `GHOSTFOLIO_TOKEN` (the setup-secrets source of Ghostfolio where it runs,
   a prompt of setup-secrets elsewhere); at the start of a session the server signs in
   with it and makes or renews the access `mcp-<user>` of that host (the
-  user of the agents, `HOMELAB_MCP_USER`), with the read scopes and an
-  expiry a year ahead.
+  user of the agents, `HOMELAB_MCP_USER`), with the scopes of
+  `mcp.scopes` (the read scopes unless set) and an expiry a year ahead.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
   on a schedule. It imports ghostfolio and actualbudget.
 - **homepage**: the layout of the Finance section of homepage
