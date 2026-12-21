@@ -36,13 +36,15 @@ adds the PostgreSQL and Redis of storage, which it asserts on:
 }
 ```
 
-A host that runs ghostbudget adds the same, since ghostbudget imports ghostfolio:
+A host that runs ghostbudget imports actualbudget and ghostfolio with it, and the same of storage:
 
 ```nix
 { inputs, ... }:
 {
   imports = [
+    inputs.homelab-finance.nixosModules.actualbudget
     inputs.homelab-finance.nixosModules.ghostbudget
+    inputs.homelab-finance.nixosModules.ghostfolio
     inputs.homelab-storage.nixosModules.postgresql
     inputs.homelab-storage.nixosModules.redis
   ];
@@ -93,7 +95,8 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
 - **actualbudget-contract**, **ghostfolio-contract**: what other modules read of Actual Budget and Ghostfolio, without
   the modules that run them: `homelab.<name>.present`, read-only, true where that module is on.
 - **ghostbudget**: syncs Actual Budget account balances into Ghostfolio
-  on a schedule. It imports ghostfolio and actualbudget.
+  on the schedule `homelab.ghostfolio.importSchedule`. It imports the contracts of both, and with a schedule set the
+  evaluation fails unless both are present.
 - **homepage**: the layout of the Finance section of homepage
   (`homelab.homepage.sections.Finance`), against the homepage contract of
   `homelab-shared`.
