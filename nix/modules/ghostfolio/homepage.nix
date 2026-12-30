@@ -12,11 +12,10 @@
       kubelib = inputs.kube-generators.lib { inherit pkgs; };
       container-utils = inputs.homelab-shared.packages.${pkgs.stdenv.hostPlatform.system}.container-utils;
       refreshGhostfolioAPIToken = ''
-        #!/usr/bin/env bash
         set -eo pipefail
-        GHOSTFOLIO_API_TOKEN=$(curl -sX POST http://ghostfolio.ghostfolio:3333/api/v1/auth/anonymous \
+        GHOSTFOLIO_API_TOKEN=$(curl -fsSX POST http://ghostfolio.ghostfolio:3333/api/v1/auth/anonymous \
           -H 'Content-Type: application/json' -d "{ \"accessToken\": \"$GHOSTFOLIO_TOKEN\" }" | \
-          jq -r .authToken
+          jq -er '.authToken | strings | select(length > 0)'
         )
         kubectl create -n homepage secret generic --dry-run=client -oyaml ghostfolio-api-token \
           --from-literal=HOMEPAGE_VAR_GHOSTFOLIO_API_TOKEN="$GHOSTFOLIO_API_TOKEN" | \
@@ -72,6 +71,7 @@
                 create-ghostfolio-api-token = {
                   submodule = "script";
                   args = {
+                    waitForHttp = "http://ghostfolio.ghostfolio:3333/";
                     script = refreshGhostfolioAPIToken;
                     allowEgress = [
                       "apiserver"
